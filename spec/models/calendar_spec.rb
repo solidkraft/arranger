@@ -27,6 +27,22 @@ RSpec.describe Calendar do
     expect(calendar).not_to respond_to(:<<)
   end
 
+  it "finds its events and event types by id" do
+    event = build_event(starts_at: ten_o_clock)
+    event_type = EventType.new(name: "Call")
+    calendar = Calendar.new(
+      account: build_account,
+      organization: build_organization,
+      event_types: [event_type],
+      events: [event]
+    )
+
+    expect(calendar.event(event.id)).to eq(event)
+    expect(calendar.event(SecureRandom.uuid)).to be_nil
+    expect(calendar.event_type(event_type.id)).to eq(event_type)
+    expect(calendar.event_type(SecureRandom.uuid)).to be_nil
+  end
+
   describe "#add" do
     it "adds events to calendar" do
       calendar = build_calendar

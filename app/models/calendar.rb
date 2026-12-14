@@ -4,14 +4,15 @@ class Calendar
 
   Overlap = Class.new(StandardError)
 
-  def initialize(account:, organization:, id: SecureRandom.uuid)
+  def initialize(account:, organization:, id: SecureRandom.uuid, event_types: [], events: [])
     @id = id
     @account = account
     @organization = organization
-    @events = []
+    @event_types = event_types.to_a
+    @events = events.to_a
   end
 
-  attr_reader :account, :organization
+  attr_reader :account, :organization, :event_types
 
   delegate :location, to: :organization
   delegate :each, to: :@events
@@ -20,8 +21,12 @@ class Calendar
     @events.dup
   end
 
-  def event_types
-    (@event_types ||= [])
+  def event(id)
+    find { |event| event.id == id }
+  end
+
+  def event_type(id)
+    event_types.find { |event_type| event_type.id == id }
   end
 
   def add(event)
