@@ -1,25 +1,39 @@
-require "where"
-require "when"
-require "who"
-require "what"
-
 class Event
-  def initialize(id:, event_types:, starts_at:, invitees:, location:)
+  include Entity
+
+  def initialize(id:, who: nil, what: nil, starts_at: nil, location: nil)
     @id = id
-    @event_types = event_types ? event_types : []
-    @starts_at = starts_at ? starts_at : Blank.new
-    @invitees = invitees ? invitees : []
-    @location = location ? location : Blank.new
+    @who = who || Blank.new
+    @what = what || []
+    @when = starts_at || Blank.new
+    @where = location || Blank.new
   end
 
-  attr_reader :id, :event_types, :starts_at, :invitees, :location
+  attr_reader :who, :what, :when, :where
+
+  alias_method :event_types, :what
+  alias_method :starts_at, :when
+  alias_method :location, :where
+
+  def host
+    who.host if who.is_a?(Who)
+  end
+
+  def invitees
+    who.is_a?(Who) ? who.invitees : []
+  end
+
+  # Total length in minutes, adding up everything the event is about.
+  def duration
+    what.sum(&:duration)
+  end
+
+  # The range of time the event takes up in a calendar.
+  def period
+    self.when.lasting(duration)
+  end
 
   def schedule
     :event_created
   end
-
-  alias_method :where, :location
-  alias_method :when, :starts_at
-  alias_method :who, :invitees
-  alias_method :what, :event_types
 end

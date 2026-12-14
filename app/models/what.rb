@@ -1,15 +1,10 @@
-class What
-  def initialize(circumstance, duration:, cost:)
-    @circumstance = circumstance
-    @duration = duration
-    @cost = cost
+# +duration+ is expressed in minutes.
+class What < Data.define(:circumstance, :duration, :cost)
+  def exceptional?
+    false
   end
 
-  attr_reader :circumstance, :duration, :cost
-end
-
-def What(circumstance, duration: 0, cost: 0)
-  fail ArgumentError unless circumstance
-
-  What.new(circumstance, duration: duration, cost: cost)
+  def to_s
+    circumstance.to_s
+  end
 end

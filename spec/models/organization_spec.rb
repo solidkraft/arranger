@@ -4,8 +4,18 @@ RSpec.describe Organization do
   describe "#accounts" do
     context "when it has no accounts" do
       it "returns empty list" do
-        organization = Organization.new(name: "Name", bio: "Bio", location: "Location")
-        account = Account.new(name: "Name", email: "email@email.com")
+        organization = build_organization
+
+        result = organization.accounts
+
+        expect(result).to be_empty
+      end
+    end
+
+    context "when an account joins" do
+      it "includes the account" do
+        organization = build_organization
+        account = build_account
         organization.accounts << account
 
         result = organization.accounts
