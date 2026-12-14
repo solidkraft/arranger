@@ -1,29 +1,18 @@
-class When
-  def self.[](starts_at)
-    self.new(starts_at)
+class When < Data.define(:starts_at)
+  def exceptional?
+    false
   end
 
-  def initialize(starts_at)
-    @starts_at = starts_at
-    freeze
+  # The span of time taken by something starting now and lasting +minutes+.
+  def lasting(minutes)
+    starts_at...(starts_at + minutes * 60)
   end
-
-  attr_reader :starts_at
 
   def inspect
-    "#{self.class}(#{starts_at})"
+    "#{self.class}(#{self})"
   end
 
   def to_s
-    starts_at.to_s
-  end
-end
-
-def When(starts_at)
-  case starts_at
-  when String then When[starts_at]
-  when DateTime then When[starts_at.to_s]
-  when When then starts_at
-  else ExceptionalValue.new(starts_at, reason: "Unrecognized format")
+    starts_at.iso8601
   end
 end

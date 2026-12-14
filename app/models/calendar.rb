@@ -1,35 +1,42 @@
-require "delegate"
+class Calendar
+  include Entity
+  include Enumerable
 
-class Calendar < DelegateClass(Array)
-  def initialize
-    super([])
+  Overlap = Class.new(StandardError)
+
+  def initialize(account:, organization:, id: SecureRandom.uuid)
+    @id = id
+    @account = account
+    @organization = organization
+    @events = []
   end
 
-  def organization
-    Organization.new(name: "Default", bio: "...", location: "Location")
-  end
+  attr_reader :account, :organization
 
-  def account
-    Account.new(name: "Name", email: "email@email.com")
-  end
+  delegate :location, to: :organization
+  delegate :each, to: :@events
 
   def events
-    to_a
+    @events.dup
   end
 
   def event_types
     (@event_types ||= [])
   end
 
-  def available?(datetime)
-    true
+  def add(event)
+    fail Overlap, "#{event.when} is already taken" unless available?(event.period)
+
+    @events << event
+    self
+  end
+
+  # +period+ is a range of times. A period with no length never collides.
+  def available?(period)
+    none? { |event| event.period.overlap?(period) }
   end
 
   def includes_type?(types)
-    true
+    Array(types).all? { |type| event_types.include?(type) }
   end
-
-  delegate :location, to: :organization
-
-  alias_method :add, :<<
 end

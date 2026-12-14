@@ -1,5 +1,6 @@
 class EventSerializer
   include JSONAPI::Serializer
 
-  attributes :starts_at, :location
+  attribute(:starts_at) { |event| event.when.to_s }
+  attribute(:location) { |event| event.where.to_s }
 end

@@ -1,5 +1,8 @@
 class Organization
-  def initialize(name:, bio:, location:)
+  include Entity
+
+  def initialize(name:, bio:, location:, id: SecureRandom.uuid)
+    @id = id
     @name = name
     @bio = bio
     @location = location
