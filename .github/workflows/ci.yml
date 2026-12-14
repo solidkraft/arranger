@@ -17,7 +17,7 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -27,31 +27,19 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/test
           RAILS_ENV: test
         run: |
-          bundle install --jobs 4 --retry 3
           bin/rails db:prepare
           bundle exec rake
-
-  sonarqube:
-      name: SonarQube Trigger
-      runs-on: ubuntu-latest
-      steps:
-      - uses: actions/checkout@master
-      - name: SonarQube Scan
-        uses: kitabisa/sonarqube-action@master
-        with:
-          host: ${{ secrets.SONARQUBE_HOST }}
-          login: ${{ secrets.SONARQUBE_TOKEN }}
 
   SonarScanner:
     runs-on: ubuntu-latest
     name: Sonar Scanner
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - name: Scan code
-        uses: vtex/action-sonarqube@main
+        uses: vtex/action-sonarqube@3541d939f0d56b977d75885a22ccde335be8c3cf # main, 2026-12-12
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           host: ${{ secrets.SONARQUBE_HOST }}
